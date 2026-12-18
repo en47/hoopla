@@ -12,7 +12,7 @@
     3: [
       { benchY: 978, headW: 250, jit: 26, benchH: 110, hop: 66, hopDur: .52, delay: 0, pad: 120, max: 8 },
       { benchY: 754, headW: 162, jit: 14, benchH: 66, hop: 44, hopDur: .43, delay: .1, pad: 90, max: 11 },
-      { benchY: 526, headW: 114, jit: 10, benchH: 44, hop: 28, hopDur: .35, delay: .2, pad: 60, max: 14 },
+      { benchY: 526, headW: 114, jit: 10, benchH: 44, hop: 28, hopDur: .35, delay: .2, pad: 60, max: 11, right: 1650 }, // right: 後排只坐到這裡，讓出右上角的票根
     ],
     2: [
       { benchY: 984, headW: 290, jit: 26, benchH: 104, hop: 70, hopDur: .54, delay: 0, pad: 150, max: 7 },
@@ -184,7 +184,7 @@
       const list = HEADS.filter(h => h.row === r).slice(0, R.max);
       // shuffle a bit but keep it deterministic
       const order = list.map((h, i) => [h, P.rnd()]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
-      const n = order.length, span = 1920 + R.pad * 2 - R.headW * .2;
+      const n = order.length, span = (R.right ?? 1920 + R.pad) + R.pad - R.headW * .2;
       const made = order.map((m, i) => {
         const x = -R.pad + R.headW * .1 + (i + .5) * span / n + P.R(-span / n * .18, span / n * .18) + (r % 2 ? span / n * .25 : 0);
         return buildFan(m, r, x, i);

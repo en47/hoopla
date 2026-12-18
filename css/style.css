@@ -117,13 +117,19 @@ body.cursor { cursor: default; }
 }
 #ticket .t-head { font-family: 'Anton'; letter-spacing: 2px; font-size: 15px; border-bottom: 2px dashed var(--ink); padding-bottom: 5px; margin-bottom: 6px; }
 #ticket .t-row { display: flex; justify-content: space-between; align-items: baseline; }
-#ticket .t-row b { font-family: 'Ultra'; font-weight: normal; font-size: 27px; color: var(--red); }
-#ticket .t-target { align-items: center; margin-top: 2px; }
-#ticket #t-lamps { display: grid; grid-template-columns: 17px 17px; gap: 4px; margin-left: auto; margin-right: 10px; }
-#ticket #t-lamps u { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); }
-#ticket #t-lamps u.on { background: var(--red); animation: lamp .5s steps(2) infinite; }
-#ticket #t-lamps u.wrong { background: var(--ink); }
-@keyframes lamp { 50% { background: var(--paper); } }
+#ticket .t-row b { font-family: 'Ultra'; font-weight: normal; font-size: 31px; color: var(--red); }
+#ticket .t-target { margin-top: 8px; border-top: 2px dashed var(--ink); padding-top: 8px; text-align: center; }
+#ticket .t-tlabel { font-family: 'Anton'; letter-spacing: 3px; font-size: 17px; margin-bottom: 8px; }
+/* 2×2 跟機器一樣：左上 1、右上 2 / 左下 3、右下 4 */
+#ticket #t-lamps { display: grid; grid-template-columns: 66px 66px; gap: 10px; justify-content: center; }
+#ticket #t-lamps u {
+  width: 66px; height: 66px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper);
+  text-decoration: none; font-family: 'Ultra'; font-size: 32px; line-height: 60px; text-align: center;
+  color: rgba(25,12,10,.28); box-shadow: 3px 4px 0 rgba(25,12,10,.35);
+}
+#ticket #t-lamps u.on { background: var(--red); color: var(--paper); animation: lamp .5s steps(1) infinite; }
+#ticket #t-lamps u.wrong { background: var(--ink); color: var(--paper); }
+@keyframes lamp { 50% { background: #a32716; transform: rotate(-6deg) scale(1.06); } }
 #ticket .t-foot { margin-top: 6px; border-top: 2px dashed var(--ink); padding-top: 5px; font-family: 'Anton'; letter-spacing: 2px; text-align: center; }
 
 /* ── stands ──────────────────────────────────────────── */

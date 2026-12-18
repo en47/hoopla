@@ -83,7 +83,6 @@
     if (lampKey !== lastLamp) {
       lastLamp = lampKey;
       [...$('t-lamps').children].forEach((u, i) => { u.classList.toggle('on', S.target === i + 1); u.classList.toggle('wrong', wrongNow === i + 1); });
-      $('t-target').textContent = S.target || '–';
     }
     if (S.phase === 'play') { const el = t - S.startT, s = CONFIG.gameLength > 0 ? Math.max(0, Math.ceil(CONFIG.gameLength - el)) : Math.floor(el); $('t-clock').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
     else if (S.phase === 'attract') $('t-clock').textContent = '--:--';
