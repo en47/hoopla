@@ -92,6 +92,7 @@ ESP32 用 **USB 線**接電腦，網頁透過 Chrome 的 Web Serial 讀取投籃
 | 選單裡沒有任何連接埠 | 換一條能傳資料的 USB 線。Windows 可能要裝 CP210x 驅動程式（搜尋「CP210x driver」，Silicon Labs 官網）。 |
 | 出現「Failed to open serial port」 | Thonny 還連著，先中斷連線或關掉 Thonny。 |
 | 投球沒反應，但 Thonny 測試時正常 | 按 H 看操作卡下方有沒有收到訊息。沒有的話，拔掉 USB 再插上，網頁會自動重連。 |
+| 有時候投進了卻沒算分 | 用 Thonny 執行 main.py（最上面 `DEBUG = True`），每次銅箔接觸都會印一行 `[診斷]`，寫出接觸幾 ms、斷續幾段、為什麼沒算。每一框投 20～30 球，把結果貼給負責程式的人。輸入 `STATS` 看各框「算到／接觸」次數，`CLEAR` 歸零。 |
 | 沒有聲音 | 先點一下畫面（瀏覽器規定要操作過一次才能播聲音），也確認沒有按到 M 靜音。 |
 | 黑色視窗顯示找不到 Node.js | 到 nodejs.org 安裝 LTS 版，裝完要重新點兩下啟動檔。 |
 
