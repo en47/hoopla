@@ -45,7 +45,7 @@
           <div id="t-lamps"><u>1</u><u>2</u><u>3</u><u>4</u></div>
         </div>
       </div>
-      <div class="t-foot" id="t-status">GATES CLOSED</div>
+      <div class="t-foot"><span id="t-link" data-state="off">NO MACHINE</span><span id="t-status">GATES CLOSED</span></div>
     </div>
 
     <!-- 3 ▸ the bleachers (built by crowd.js) -->
@@ -67,7 +67,7 @@
     <!-- 6 ▸ attract-mode call -->
     <div id="attract">
       <div class="a-line">THE CROWD IS WAITING<span class="dots">…</span></div>
-      <div class="a-sub" id="attract-sub">(press any key to open the gates)</div>
+      <div class="a-sub" id="attract-sub">(shoot the lit hoop to begin — 投進亮燈的籃框開始)</div>
     </div>
 
     <!-- 7 ▸ end-of-game -->
@@ -86,13 +86,13 @@
         <tr><td>R</td><td>重置 reset</td></tr>
         <tr><td>S</td><td>開始 start</td></tr>
         <tr><td>F</td><td>全螢幕 fullscreen</td></tr>
-        <tr><td>M</td><td>靜音 mute</td></tr>
+        <tr><td>M</td><td>聲音開／關（也可以點畫面上的 SOUND）</td></tr>
         <tr><td>P</td><td>連接 ESP32 (Web Serial)</td></tr>
         <tr><td>H</td><td>隱藏此卡 hide</td></tr>
       </table>
       <div id="help-status"></div>
     </div>
-    <div id="mute-stamp" hidden>SOUND OFF</div>
+    <div id="sound-btn" title="聲音開關（鍵盤 M）"></div>
   </div>
 </div>
 

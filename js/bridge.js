@@ -12,6 +12,8 @@
      {"type":"wrong","hoop":1,"target":3,"total":8}
 
    Page → machine (one line each):  RESET   END   PING
+     PING is also a heartbeat every 4 s; the ticket shows MACHINE OK /
+     NO REPLY / NO MACHINE.
      END is sent when the game clock runs out (machine goes dark).
      RESET is sent when the serial port opens and whenever the page
      returns to attract mode, so the machine's total restarts at 0.
@@ -29,6 +31,7 @@
     const h = document.getElementById('help-status'); if (h) h.textContent = log.join('\n');
   }
 
+  let lastRx = 0;   // 最後一次收到機器訊息的時間（判斷機器還活著）
   function parse(line) {
     line = String(line).trim(); if (!line) return;
     let type, data = {};
@@ -43,6 +46,8 @@
       if (T === 'TOTAL') { type = 'score'; data.total = n[0]; }
     }
     if (!type) return;
+    lastRx = performance.now();
+    if (String(type).toLowerCase() === 'pong') return updateLink();   // 心跳回應，不記錄
     note(`← ${line}`);
     DIRECTOR.event(type, data);
   }
@@ -55,7 +60,7 @@
     if (port) return;
     try { await p.open({ baudRate: CONFIG.serialBaud }); }
     catch (e) { return note('serial: ' + e.message + '（Thonny 還連著嗎？同一個連接埠只能給一個程式用）'); }
-    port = p; note('serial ' + how);
+    port = p; lastRx = 0; note('serial ' + how); updateLink();
     try { writer = p.writable.getWriter(); } catch (e) { writer = null; }
     toMachine('RESET');                         // 連上就讓機器分數歸零，兩邊從 0 開始
     const dec = new TextDecoderStream();
@@ -70,7 +75,7 @@
     } catch (e) { note('serial lost: ' + e.message); }
     try { reader.releaseLock(); } catch (e) {}
     try { writer && writer.releaseLock(); } catch (e) {}
-    writer = null; port = null;
+    writer = null; port = null; updateLink();
     try { await p.close(); } catch (e) {}
     note('serial closed — 重新插上 USB 會自動連回');
   }
@@ -98,7 +103,7 @@
   function connectWS() {
     if (!wsUrl) return;
     try { ws = new WebSocket(wsUrl); } catch (e) { return note('ws: ' + e.message); }
-    ws.onopen = () => note('ws connected ' + wsUrl);
+    ws.onopen = () => { lastRx = 0; note('ws connected ' + wsUrl); updateLink(); };
     ws.onmessage = e => String(e.data).split('\n').forEach(parse);
     ws.onclose = () => { note('ws closed, retrying…'); setTimeout(connectWS, 2500); };
     ws.onerror = () => {};
@@ -133,6 +138,43 @@
     }
   });
   window.addEventListener('pointerdown', () => { AUDIO.unlock(); MAIN.unlocked(); });
+
+  /* ── 聲音開關（預設關）────────────────────────────────── */
+  document.getElementById('sound-btn').addEventListener('click', () => { AUDIO.unlock(); AUDIO.setMuted(!AUDIO.muted); });
+
+  /* ── 滑鼠：平常隱藏，移動時出現 2.5 秒（方便點聲音開關）── */
+  let cursorT = 0;
+  window.addEventListener('mousemove', () => {
+    document.body.classList.add('cursor'); clearTimeout(cursorT);
+    cursorT = setTimeout(() => { if (document.getElementById('help').hidden) document.body.classList.remove('cursor'); }, 2500);
+  });
+
+  /* ── 機器連線狀態（票根左下角）＋ 每 4 秒 PING 一次 ───── */
+  function updateLink() {
+    const el = document.getElementById('t-link'); if (!el) return;
+    const connected = !!port || !!(ws && ws.readyState === 1);
+    const state = !connected ? 'off' : performance.now() - lastRx < 9000 ? 'ok' : 'quiet';
+    if (el.dataset.state !== state) {
+      el.dataset.state = state;
+      el.textContent = { off: 'NO MACHINE', ok: 'MACHINE OK', quiet: 'NO REPLY' }[state];
+    }
+  }
+  setInterval(() => { if (port || (ws && ws.readyState === 1)) toMachine('PING'); updateLink(); }, 4000);
+
+  /* ── 展示時螢幕不要自己睡著（Screen Wake Lock）───────── */
+  let wakeLock = null;
+  async function keepAwake() {
+    if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      note('screen stays awake');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (e) { /* 不支援或被拒絕就算了 */ }
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+  window.addEventListener('pointerdown', keepAwake);
+  window.addEventListener('keydown', keepAwake);
+  keepAwake();
 
   window.HOOPLA = {
     event: (t, d) => DIRECTOR.event(t, d), score: d => DIRECTOR.score(d || {}), miss: () => DIRECTOR.miss(),

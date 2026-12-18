@@ -12,7 +12,7 @@
     gasp: ['gasp.mp3', .9], reactions: ['reactions.mp3', .6], charge: ['organ_charge.mp3', .7],
     airhorn: ['airhorn.mp3', .55], slide: ['slide.mp3', .6], ambience: ['ambience.mp3', 1],
   };
-  const pool = {}; let muted = false, unlocked = false, ctx = null, organBus = null;
+  const pool = {}; let muted = true, unlocked = false, ctx = null, organBus = null;
   const live = new Set();
 
   function load() {
@@ -98,7 +98,8 @@
     muted = m;
     for (const a of live) a.volume = vol(a._base ?? 1);
     if (organBus) organBus.gain.value = m ? 0 : .22;
-    document.getElementById('mute-stamp').hidden = !m;
+    const b = document.getElementById('sound-btn');
+    if (b) { b.classList.toggle('on', !m); b.innerHTML = m ? '<b>SOUND OFF</b> · 點我開聲音' : '<b>SOUND ON</b> · 聲音開'; }
   }
 
   /* ── crowd mixes ───────────────────────────────────────── */
@@ -119,5 +120,6 @@
   }
 
   load();
+  setMuted(true);   // 預設靜音，按畫面上的 SOUND 或鍵盤 M 打開
   window.AUDIO = { play, fade, stopAll, riff, unlock, cheer, boo, setMuted, get muted() { return muted; }, amb: null };
 })();

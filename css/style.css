@@ -135,6 +135,13 @@ body.cursor { cursor: default; }
 #ticket #t-lamps u.on { background: var(--red); color: var(--paper); animation: lamp .5s steps(1) infinite; }
 #ticket #t-lamps u.wrong { background: var(--ink); color: var(--paper); }
 @keyframes lamp { 50% { background: #a32716; transform: rotate(-6deg) scale(1.06); } }
+#ticket .t-foot { display: flex; justify-content: space-between; align-items: baseline; }
+/* 機器連線狀態：OK = 黑點；沒連上 / 沒回應 = 紅字 */
+#t-link { font-family: 'Elite'; font-size: 13px; letter-spacing: 1px; color: var(--red); }
+#t-link::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: currentColor; }
+#t-link[data-state="ok"] { color: var(--ink); }
+#t-link[data-state="quiet"] { animation: lamp-quiet 1s steps(1) infinite; }
+@keyframes lamp-quiet { 50% { color: transparent; } }
 #ticket .t-foot { margin-top: 6px; border-top: 2px dashed var(--ink); padding-top: 5px; font-family: 'Anton'; letter-spacing: 2px; text-align: center; }
 
 /* ── stands ──────────────────────────────────────────── */
@@ -262,8 +269,14 @@ body.cursor { cursor: default; }
 #help td { padding: 1px 6px 1px 0; vertical-align: top; }
 #help td:first-child { font-family: 'Anton'; color: var(--red); letter-spacing: 1px; width: 74px; }
 #help-status { margin-top: 8px; font-size: 14px; color: var(--navy); white-space: pre-line; }
-#mute-stamp {
-  position: absolute; left: 40px; bottom: 36px; z-index: 30;
-  font-family: 'Anton'; font-size: 30px; letter-spacing: 6px; color: var(--red);
-  border: 5px solid var(--red); padding: 2px 14px 0; transform: rotate(-6deg); mix-blend-mode: multiply;
+/* 聲音開關：預設關，點一下開（瀏覽器規定要點過畫面才能出聲） */
+#sound-btn {
+  position: absolute; left: 1218px; top: 228px; z-index: 50; pointer-events: auto; cursor: pointer;
+  font-family: 'Anton'; font-size: 21px; letter-spacing: 2px; padding: 6px 16px 2px;
+  background: var(--ink); color: var(--paper-hi); transform: rotate(-2deg); user-select: none;
+  box-shadow: 5px 5px 0 rgba(20,10,10,.35);
+  clip-path: polygon(0 4%, 98% 0, 100% 96%, 2% 100%);
 }
+#sound-btn b { font-weight: normal; color: var(--mustard); }
+#sound-btn.on { background: var(--red); }
+#sound-btn.on b { color: var(--paper-hi); }

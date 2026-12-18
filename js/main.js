@@ -128,7 +128,7 @@
 
   window.MAIN = {
     duotoneOf,
-    unlocked() { const s = $('attract-sub'); if (s) s.textContent = '(sink a basket to begin — 投進第一球開始)'; },
+    unlocked() {},
   };
   boot();
 })();
