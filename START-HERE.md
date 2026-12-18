@@ -5,14 +5,20 @@
 - **網頁**（虛擬觀眾）：在電腦上跑，接外接螢幕給玩家看。
 - **ESP32 程式**：`esp32/main.py`，用 Thonny 上傳到 NodeMCU-32S。
 
-ESP32 用 **USB 線**接電腦，網頁透過 Chrome 的 Web Serial 讀取投籃結果。不需要 Wi-Fi，也不需要網路。
+ESP32 用 **USB 線**接電腦，網頁透過 Chrome 的 Web Serial 讀取投籃結果。ESP32 不需要 Wi-Fi。
+
+- **網頁網址：<https://en47.github.io/hoopla/>**：用 Chrome 或 Edge 打開就能用，不用安裝任何東西。
+- **最新的 ESP32 程式：<https://github.com/en47/hoopla/blob/main/esp32/main.py>**：右上角有下載按鈕。
+- **整包下載：** <https://github.com/en47/hoopla>，按綠色的 **Code → Download ZIP**。
+
+只有在**沒有網路的場地**，才需要用第四步的啟動檔，在電腦上離線跑網頁。
 
 ---
 
 ## 一、第一次要準備的東西
 
 1. **Chrome 或 Edge 瀏覽器**。Safari、Firefox 不能連 ESP32。
-2. **Node.js**：到 <https://nodejs.org> 下載「LTS」版本並安裝。只要裝一次。
+2. **Node.js**（只有離線使用才需要）：到 <https://nodejs.org> 下載「LTS」版本並安裝。只要裝一次。
 3. **Thonny**：上傳 ESP32 程式用。
 4. 一條**可以傳資料**的 Micro-USB 線。有些線只能充電，會找不到連接埠。
 
@@ -45,6 +51,8 @@ ESP32 用 **USB 線**接電腦，網頁透過 Chrome 的 Web Serial 讀取投籃
 1. **先讓 Thonny 放開連接埠**：選「執行 → 中斷連線」，或直接關掉 Thonny。同一個連接埠一次只能給一個程式用。
 2. 按 ESP32 板子上的 **EN** 鍵重開，程式會自動執行。
 3. 開網頁：
+   - **有網路：** 用 Chrome 打開 <https://en47.github.io/hoopla/>，然後跳到第 4 步。
+   - **沒網路（離線）：** 用下面的啟動檔。
    - Windows：點兩下 `START-Windows.bat`
    - Mac：點兩下 `START-Mac.command`（第一次如果被擋，在檔案上按右鍵 → 打開）
    - 會跳出一個黑色視窗，瀏覽器也會自動打開 `http://localhost:5173`。**黑色視窗不要關**，關掉網頁就停了。
@@ -80,7 +88,7 @@ ESP32 用 **USB 線**接電腦，網頁透過 Chrome 的 Web Serial 讀取投籃
 
 | 狀況 | 處理方式 |
 |---|---|
-| 按 P 沒反應 | 要用 Chrome 或 Edge，網址要是 `http://localhost:5173`，不能直接點兩下 index.html 開。 |
+| 按 P 沒反應 | 要用 Chrome 或 Edge。網址要是 `https://en47.github.io/hoopla/` 或 `http://localhost:5173`，不能直接點兩下 index.html 開。 |
 | 選單裡沒有任何連接埠 | 換一條能傳資料的 USB 線。Windows 可能要裝 CP210x 驅動程式（搜尋「CP210x driver」，Silicon Labs 官網）。 |
 | 出現「Failed to open serial port」 | Thonny 還連著，先中斷連線或關掉 Thonny。 |
 | 投球沒反應，但 Thonny 測試時正常 | 按 H 看操作卡下方有沒有收到訊息。沒有的話，拔掉 USB 再插上，網頁會自動重連。 |

@@ -1,6 +1,8 @@
 # HOOPLA! — The Crowd That Watches You Back
 
 一台 ESP32 四籃框投籃機的「虛擬觀眾席」。
+
+**線上網址：<https://en47.github.io/hoopla/>**（Chrome / Edge）
 整個畫面是一本 1962 年的美國運動雜誌《HOOPLA!》——〈看台特刊〉的封面，裡面的剪報觀眾突然活了過來，
 而且一直盯著你。
 
