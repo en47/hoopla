@@ -29,7 +29,7 @@
   function start() {
     if (S.phase === 'play') return;
     clearTimers(); FX.clear(); resetCrowd();
-    Object.assign(S, { phase: 'play', score: 0, streak: 0, best: 0, shots: 0, misses: 0, startT: now(), lastScoreT: now(), excite: 0, D: 0, forcedBooUntil: 0, endTier: null });
+    Object.assign(S, { phase: 'play', lastCount: 0, score: 0, streak: 0, best: 0, shots: 0, misses: 0, startT: now(), lastScoreT: now(), excite: 0, D: 0, forcedBooUntil: 0, endTier: null });
     document.getElementById('attract').classList.add('off');
     AUDIO.riff('gates');
     FX.headline('TIP-OFF!', { y: 420, size: 150, color: C.cutWhite, ext: C.navy, life: 1.1 });
@@ -58,19 +58,19 @@
     AUDIO.cheer(lvl);
     // kinetic typography by level
     const word = lvl >= 3 && Math.random() < .6 ? P.pick(LINES.streak) : P.pick(LINES.cheer);
-    FX.ransom(word, { mood: lvl >= 3 ? 'streak' : 'cheer', size: 120 + lvl * 16, y: P.R(330, 470), life: 1.4 + lvl * .15 });
+    const g = FX.newGroup();   // 這一球的大字是同一組，會把上一球的字趕走
+    FX.ransom(word, { group: g, mood: lvl >= 3 ? 'streak' : 'cheer', size: 120 + lvl * 16, y: P.R(330, 470), life: 1.4 + lvl * .15 });
     FX.flash(P.pick([C.mustard, C.pink, '#f3c9a0']), .085);
     FX.shake(6 + lvl * 5, .25 + lvl * .08);
-    for (let i = 0; i < 1 + lvl; i++) FX.sticker(P.pick(['WOW!', 'POW!', 'YES!', 'SWISH!', 'HOT!', '+' + pts, 'ZING!']), { delay: .1 + i * .12, y: P.R(250, 560) });
+    for (let i = 0; i < Math.min(2, 1 + lvl); i++) FX.sticker(P.pick(['WOW!', 'POW!', 'YES!', 'SWISH!', 'HOT!', '+' + pts, 'ZING!']), { delay: .1 + i * .12, y: P.R(250, 560) });
     if (lvl >= 2) FX.confetti(60 + lvl * 60);
-    if (lvl >= 1 && Math.random() < .35 + lvl * .12) {
+    if (lvl >= 3 && Math.random() < .35 + lvl * .12) {        // 大臉特寫只在連進 3 球以上
       const f = pickFan(0);
       FX.closeup(f.m, { w: 560 + lvl * 40, side: f.x < 960 ? -1 : 1, swallow: lvl >= 5 && Math.random() < .6, life: 1.3 });
     }
     if (lvl > prevLevel && lvl >= 2) {
       const banners = ['', '', 'DOUBLE!', 'ON FIRE!', 'UNSTOPPABLE!', 'PANDEMONIUM!'];
-      FX.headline(banners[lvl], { y: 640, size: 120 + lvl * 12, color: C.mustard, ext: C.red, strip: lvl >= 4 ? C.ink : null, rot: P.R(-6, 3), delay: .35, life: 1.6 });
-      FX.stamp(`STREAK ×${S.streak}`, { x: P.R(1300, 1700), y: P.R(260, 360), size: 64, life: 2.2 });
+      FX.headline(banners[lvl], { group: g, y: 640, size: 120 + lvl * 12, color: C.mustard, ext: C.red, strip: lvl >= 4 ? C.ink : null, rot: P.R(-6, 3), delay: .35, life: 1.6 });
       if (lvl >= 4) { G.frenzy = 1; later(2.5, () => { G.frenzy = 0; }); }
     }
     // a few fans shout something
@@ -97,7 +97,7 @@
     S.streak = 0; S.level = 0;
     AUDIO.play('gasp', { vol: .8 }); AUDIO.play('reactions', { from: 2, dur: 2, vol: .4 });
     FX.ransom(P.pick(LINES.wrong), { mood: 'boo', size: 104, y: 420, life: 1.1 });
-    if (S.target) FX.sticker('HOOP ' + S.target + '!', { delay: .25, y: P.R(260, 420) });
+    if (S.target) FX.sticker('HOOP ' + S.target + '!', { delay: .25, y: P.R(260, 420), force: true });
     for (const f of fans()) if (Math.random() < .55) f.forced = { pose: Math.random() < .6 ? 'thumbsDown' : 'facepalm', until: now() + P.R(.9, 1.6) };
     S.D = Math.min(1, S.D + .15);
   }
@@ -119,13 +119,13 @@
     booFx(1);
   }
 
-  function booFx(strength) {
+  function booFx(strength, group) {
     AUDIO.boo(strength);
     if (strength > .6) AUDIO.riff('sour');
-    FX.ransom(P.pick(LINES.boo), { mood: 'boo', size: 140, y: P.R(360, 470), life: 2 });
+    FX.ransom(P.pick(LINES.boo), { group, mood: 'boo', size: 140, y: P.R(360, 470), life: 2 });
     if (Math.random() < .7) { const f = pickFan(0); FX.closeup(f.m, { mood: 'boo', w: 560, side: f.x < 960 ? -1 : 1, life: 1.6 }); }
     FX.shake(4, .2);
-    for (let i = 0; i < 4; i++) { const f = pickFan(i % 3); later(P.R(.1, 1.4), () => CROWD.say(f, P.pick(LINES.booBubbles), 2)); }
+    for (let i = 0; i < 2; i++) { const f = pickFan(i % 3); later(P.R(.1, 1.4), () => CROWD.say(f, P.pick(LINES.booBubbles), 2)); }
     if (strength > .9) for (let i = 0; i < 3; i++) FX.tomato({ delay: .3 + i * .35 });
   }
 
@@ -191,13 +191,13 @@
       const stayer = fans().find(f => f.m.id === 'a387c285') || fans()[0];
       fans().forEach(f => { if (f === stayer) return; f.leaveT = now() + 1.8 + P.R(0, 4.5); });
       stayer.forced = { pose: 'clap', until: now() + 999 }; stayer.grumpOverride = true;
-      later(5.5, () => CROWD.say(stayer, 'I’ll stay.', 4));
+      later(5.5, () => CROWD.say(stayer, 'I’ll stay.', 4, true));
     }
     // final scorecard + next challenger
     later(2.8, () => {
       const card = document.createElement('div'); card.className = 'scorecard';
       card.innerHTML = `<div class="lbl">FINAL SCORE</div><div class="big">${String(sc).padStart(2, '0')}</div>`;
-      card.style.left = '1510px'; card.style.top = '120px'; card.style.transform = 'rotate(6deg) scale(.62)'; card.style.transformOrigin = '0 0';
+      card.style.left = '1470px'; card.style.top = '300px'; card.style.transform = 'rotate(6deg) scale(.62)'; card.style.transformOrigin = '0 0';
       endEl.appendChild(card);
       const nx = document.createElement('div'); nx.className = 'next-up';
       nx.innerHTML = '<span>NEXT CHALLENGER, PLEASE — 下一位挑戰者</span>'; endEl.appendChild(nx);
@@ -230,6 +230,17 @@
     const floor = (S.phase === 'play' && t - S.lastScoreT < CONFIG.streakWindow) ? Math.max(0, (S.level - 1) * .55) : 0;
     if (S.phase !== 'end') S.excite = Math.max(floor, S.excite - dt * (S.excite > 2 ? .55 : .38));
     if (S.phase === 'play' && t - S.lastScoreT > CONFIG.streakWindow && S.streak) { S.streak = 0; S.level = 0; }
+    // 最後 10 秒：畫面中間剪報字母大倒數
+    if (S.phase === 'play' && CONFIG.gameLength > 0 && CONFIG.countdownFrom > 0) {
+      const left = Math.ceil(CONFIG.gameLength - (t - S.startT));
+      if (left >= 1 && left <= CONFIG.countdownFrom && left !== S.lastCount) {
+        S.lastCount = left;
+        const hot = left <= 3;
+        FX.ransom(String(left), { kind: 'count', mood: hot ? 'streak' : 'boo', size: hot ? 420 : 320, y: 600, rot: P.R(-6, 6), life: .62, per: 0 });
+        AUDIO.riff('tick');
+        if (hot) { FX.shake(6, .15); mastKick = 1; }
+      }
+    }
     // 局時到了 → 結局
     if (S.phase === 'play' && CONFIG.gameLength > 0 && t - S.startT >= CONFIG.gameLength) end({});
 
@@ -251,7 +262,7 @@
     if (mode !== S.lastMode) {
       if (mode === 'restless') { AUDIO.play('reactions', { vol: .35, from: 8, dur: 4 }); for (let i = 0; i < 3; i++) { const f = pickFan(); later(i * .7, () => CROWD.say(f, P.pick(LINES.restless), 2.2)); } }
       if (mode === 'boo' && S.phase === 'play' && t > S.forcedBooUntil - 6.9) { booFx(.7); S.nextBooFx = t + P.R(4.5, 6); }
-      if (mode === 'mutiny' && S.phase === 'play') { booFx(1); FX.headline('REFUND!', { y: 640, size: 150, color: C.cutWhite, ext: C.navy, rot: 5, life: 1.8 }); S.nextTomato = t + 1; }
+      if (mode === 'mutiny' && S.phase === 'play') { const g = FX.newGroup(); booFx(1, g); FX.headline('REFUND!', { group: g, y: 640, size: 150, color: C.cutWhite, ext: C.navy, rot: 5, life: 1.8 }); S.nextTomato = t + 1; }
       S.lastMode = mode;
     }
     if (S.phase === 'play') {

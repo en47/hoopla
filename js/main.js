@@ -79,9 +79,10 @@
     $('t-streak').textContent = '×' + S.streak;
     // 目標燈（2×2，跟機器一樣：左上 右上 / 左下 右下）
     const wrongNow = performance.now() / 1000 < S.wrongUntil ? S.wrongHoop : 0;
-    const lampKey = S.target + ':' + wrongNow;
+    const lampKey = S.target + ':' + wrongNow + ':' + S.phase;
     if (lampKey !== lastLamp) {
       lastLamp = lampKey;
+      $('ticket').classList.toggle('ended', S.phase === 'end');
       [...$('t-lamps').children].forEach((u, i) => { u.classList.toggle('on', S.target === i + 1); u.classList.toggle('wrong', wrongNow === i + 1); });
     }
     if (S.phase === 'play') { const el = t - S.startT, s = CONFIG.gameLength > 0 ? Math.max(0, Math.ceil(CONFIG.gameLength - el)) : Math.floor(el); $('t-clock').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }

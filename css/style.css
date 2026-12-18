@@ -67,7 +67,7 @@ body.cursor { cursor: default; }
 }
 #mast-word .l:nth-child(2n) { color: var(--mustard); }
 #mast-strip {
-  position: absolute; left: 92px; top: 262px;
+  position: absolute; left: 92px; top: 214px;
   background: var(--red); color: var(--paper-hi);
   padding: 6px 26px 4px; transform: rotate(-1.6deg);
   font-family: 'Anton'; font-size: 34px; letter-spacing: 9px;
@@ -81,6 +81,7 @@ body.cursor { cursor: default; }
   border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
 }
 #mast-kicker {
+  display: none;   /* 讓位給加大的票根 */
   position: absolute; left: 1228px; top: 44px; width: 200px;
   font-family: 'Abril'; font-size: 27px; line-height: 1.02;
   color: var(--navy); transform: rotate(-3deg);
@@ -89,7 +90,7 @@ body.cursor { cursor: default; }
 
 /* ── applause-o-meter ────────────────────────────────── */
 #meter {
-  position: absolute; left: 1428px; top: 22px; width: 290px; height: 190px; z-index: 3;
+  position: absolute; left: 1192px; top: 22px; width: 290px; height: 190px; z-index: 3;
   transform: rotate(2.4deg);
   filter: drop-shadow(7px 8px 0 rgba(25,12,10,.32));
 }
@@ -108,23 +109,27 @@ body.cursor { cursor: default; }
 
 /* ── ticket ──────────────────────────────────────────── */
 #ticket {
-  position: absolute; left: 1716px; top: 30px; width: 178px; z-index: 3;
+  position: absolute; left: 1494px; top: 26px; width: 380px; z-index: 3;
   background: var(--mustard); color: var(--ink);
-  padding: 10px 12px 10px; transform: rotate(-4deg);
-  font-family: 'Elite'; font-size: 15px;
+  padding: 12px 16px 10px; transform: rotate(-2.5deg);
+  font-family: 'Elite'; font-size: 17px;
   clip-path: polygon(0 0, 100% 0, 100% 38%, 95% 42%, 100% 46%, 100% 100%, 0 100%, 0 46%, 5% 42%, 0 38%);
   filter: drop-shadow(6px 7px 0 rgba(25,12,10,.32));
 }
-#ticket .t-head { font-family: 'Anton'; letter-spacing: 2px; font-size: 15px; border-bottom: 2px dashed var(--ink); padding-bottom: 5px; margin-bottom: 6px; }
+#ticket .t-head { font-family: 'Anton'; letter-spacing: 3px; font-size: 18px; border-bottom: 2px dashed var(--ink); padding-bottom: 5px; margin-bottom: 6px; }
 #ticket .t-row { display: flex; justify-content: space-between; align-items: baseline; }
-#ticket .t-row b { font-family: 'Ultra'; font-weight: normal; font-size: 31px; color: var(--red); }
-#ticket .t-target { margin-top: 8px; border-top: 2px dashed var(--ink); padding-top: 8px; text-align: center; }
-#ticket .t-tlabel { font-family: 'Anton'; letter-spacing: 3px; font-size: 17px; margin-bottom: 8px; }
+#ticket .t-body { display: flex; align-items: center; gap: 12px; }
+#ticket .t-stats { flex: 1; }
+#ticket .t-row { gap: 10px; }
+#ticket .t-row b { font-family: 'Ultra'; font-weight: normal; font-size: 38px; line-height: 1.14; color: var(--red); }
+#ticket.ended .t-target { visibility: hidden; }   /* 結局時目標燈沒有意義 */
+#ticket .t-target { border-left: 2px dashed var(--ink); padding-left: 12px; text-align: center; }
+#ticket .t-tlabel { font-family: 'Anton'; letter-spacing: 2px; font-size: 16px; margin-bottom: 6px; white-space: nowrap; }
 /* 2×2 跟機器一樣：左上 1、右上 2 / 左下 3、右下 4 */
-#ticket #t-lamps { display: grid; grid-template-columns: 66px 66px; gap: 10px; justify-content: center; }
+#ticket #t-lamps { display: grid; grid-template-columns: 58px 58px; gap: 8px; justify-content: center; }
 #ticket #t-lamps u {
-  width: 66px; height: 66px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper);
-  text-decoration: none; font-family: 'Ultra'; font-size: 32px; line-height: 60px; text-align: center;
+  width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper);
+  text-decoration: none; font-family: 'Ultra'; font-size: 29px; line-height: 52px; text-align: center;
   color: rgba(25,12,10,.28); box-shadow: 3px 4px 0 rgba(25,12,10,.35);
 }
 #ticket #t-lamps u.on { background: var(--red); color: var(--paper); animation: lamp .5s steps(1) infinite; }
@@ -243,8 +248,8 @@ body.cursor { cursor: default; }
 .scorecard { position: absolute; text-align: center; }
 .scorecard .big { font-family: 'Ultra'; font-size: 300px; line-height: .9; color: var(--red); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; text-shadow: 14px 14px 0 var(--ink); }
 .scorecard .lbl { font-family: 'Anton'; font-size: 40px; letter-spacing: 10px; background: var(--ink); color: var(--paper-hi); display: inline-block; padding: 4px 20px 0; }
-.next-up { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-family: 'Elite'; font-size: 26px; }
-.next-up span { background: var(--paper-hi); padding: 3px 14px; border: 2px solid var(--ink); }
+.next-up { position: absolute; left: 0; right: 0; bottom: 104px; text-align: center; font-family: 'Anton'; font-size: 46px; letter-spacing: 3px; }
+.next-up span { background: var(--ink); color: var(--paper-hi); padding: 6px 30px 2px; box-shadow: 7px 7px 0 rgba(20,10,10,.35); display: inline-block; transform: rotate(-1.5deg); }
 
 /* ── operator card ───────────────────────────────────── */
 #help {

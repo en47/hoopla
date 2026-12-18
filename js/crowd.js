@@ -12,7 +12,7 @@
     3: [
       { benchY: 978, headW: 250, jit: 26, benchH: 110, hop: 66, hopDur: .52, delay: 0, pad: 120, max: 8 },
       { benchY: 754, headW: 162, jit: 14, benchH: 66, hop: 44, hopDur: .43, delay: .1, pad: 90, max: 11 },
-      { benchY: 526, headW: 114, jit: 10, benchH: 44, hop: 28, hopDur: .35, delay: .2, pad: 60, max: 11, right: 1650 }, // right: 後排只坐到這裡，讓出右上角的票根
+      { benchY: 526, headW: 114, jit: 10, benchH: 44, hop: 28, hopDur: .35, delay: .2, pad: 60, max: 11 },   // 後排 11 人（可加 right: 1650 讓出右上角）
     ],
     2: [
       { benchY: 984, headW: 290, jit: 26, benchH: 104, hop: 70, hopDur: .54, delay: 0, pad: 150, max: 7 },
@@ -216,10 +216,13 @@
       }
     }
   }
-  function say(f, text, dur = 2.4) {
+  const MAX_BUBBLES = 2;   // 同時最多幾個對話框（字太多遠看只是一堆白色小方塊）
+  function say(f, text, dur = 2.4, force = false) {
+    if (!f) return;
+    if (!force && !f.say && fans.filter(x => x.say).length >= MAX_BUBBLES) return;
     if (f.say) f.say.el.remove();
     const b = el('div', 'bubble', f.root); b.textContent = text;
-    const fs = [26, 21, 17][f.row] * (ROW_COUNT === 2 ? 1.1 : 1); b.style.fontSize = fs + 'px';
+    const fs = [34, 28, 24][f.row] * (ROW_COUNT === 2 ? 1.1 : 1); b.style.fontSize = fs + 'px';
     b.style.left = (f.hw * .28) + 'px'; b.style.top = (f.headTop - fs * 2.2) + 'px';
     b.style.transform = `rotate(${P.R(-6, 4)}deg)`;
     f.say = { el: b, until: performance.now() / 1000 + dur };

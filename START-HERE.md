@@ -98,7 +98,7 @@ ESP32 用 **USB 線**接電腦，網頁透過 Chrome 的 Web Serial 讀取投籃
 
 ## 八、可以調整的數字
 
-- `js/config.js`：一局幾秒（`gameLength`）、結局分數門檻（`legendScore`、`decentScore`）、觀眾多久沒看到進球會不耐煩、觀眾台詞。
+- `js/config.js`：一局幾秒（`gameLength`）、最後幾秒大倒數（`countdownFrom`）、結局分數門檻（`legendScore`、`decentScore`）、觀眾多久沒看到進球會不耐煩、觀眾台詞。
 - `esp32/main.py` 最上面：每球幾分（`POINTS`）、換燈間隔（`NEXT_MS`）、投錯閃燈時間（`BLINK_MS`）、同一框鎖定時間（`LOCK_MS`）。
 
 更完整的技術說明在 `README.md`。

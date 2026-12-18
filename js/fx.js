@@ -21,9 +21,19 @@
 
   function add(fx) { active.push(fx); return fx; }
 
+  // 同一時間只留一組大字：新的一組出現，舊的字立刻飛走。
+  // 同一個事件的字（例如 ransom + headline）用同一個 group，彼此不會互相趕走。
+  let groupId = 0;
+  function newGroup() { return ++groupId; }
+  function dismiss(kind, g) {
+    for (const a of active) if (a.kind === kind && a.group !== g && a.dismiss) a.dismiss();
+  }
+
   /* ── ransom-note words ─────────────────────────────────── */
   function ransom(str, o = {}) {
     const mood = o.mood || 'cheer', size = o.size || 150;
+    const kind = o.kind || 'word', group = o.group ?? newGroup();
+    dismiss(kind, group);
     const w = document.createElement('div'); w.className = 'word';
     w.style.fontSize = size + 'px';
     const chips = CHIPS[mood];
@@ -45,9 +55,13 @@
     }
     layer().appendChild(w);
     const x = o.x ?? 960, y = o.y ?? 400, rot = o.rot ?? P.R(-7, 7);
-    const t0 = now() + (o.delay || 0), life = o.life || 1.8;
+    const t0 = now() + (o.delay || 0);
+    let life = o.life || 1.8, fast = 1;
     return add({
-      el: w, update(t) {
+      kind, group, el: w,
+      dismiss() { const u = now() - t0; if (u < 0) { w.remove(); this.dead = true; } else { life = Math.min(life, u); fast = 2.4; } },
+      update(t) {
+        if (this.dead) return false;
         const u = t - t0;
         if (u < 0) return true;
         if (!this.ww) { this.ww = w.offsetWidth; this.wh = w.offsetHeight; }
@@ -61,12 +75,12 @@
           let sc = a < .05 ? 1.7 : a < .1 ? .86 : 1;
           let ty = s._y * size, tr = s._r + J(1.8);
           if (mood === 'boo') { const sag = Math.max(0, u - .4) * (.4 + i * .08); ty += sag * size * .25; tr += sag * 14 * (i % 2 ? 1 : -1); }
-          if (u > life) { const v = u - life; ty += (mood === 'boo' ? 1 : -1) * v * v * 2400 * (.6 + (i % 3) * .2); tr += v * 300 * (i % 2 ? 1 : -1); }
+          if (u > life) { const v = (u - life) * fast; ty += (mood === 'boo' ? 1 : -1) * v * v * 2400 * (.6 + (i % 3) * .2); tr += v * 300 * (i % 2 ? 1 : -1); }
           s.style.transform = `translateY(${ty}px) rotate(${tr}deg) scale(${sc})`;
         });
         const sh = u < .25 ? J(6) : J(1.2);
         w.style.transform = base + ` translate(${sh}px, ${J(1.2)}px)`;
-        if (u > life + .55) { w.remove(); return false; }
+        if (u > life + .55 / fast) { w.remove(); return false; }
         return true;
       },
     });
@@ -74,6 +88,8 @@
 
   /* ── 3D retro headline banner ──────────────────────────── */
   function headline(str, o = {}) {
+    const kind = o.kind || 'word', group = o.group ?? newGroup();
+    dismiss(kind, group);
     const w = document.createElement('div'); w.className = 'word headline';
     const size = o.size || 120;
     w.style.fontSize = size + 'px'; w.style.fontFamily = o.font || 'Ultra';
@@ -84,10 +100,14 @@
     w.style.background = o.strip || 'transparent'; w.style.padding = o.strip ? '.08em .4em 0' : '0';
     w.textContent = str;
     layer().appendChild(w);
-    const x = o.x ?? 960, y = o.y ?? 300, rot = o.rot ?? -4, t0 = now() + (o.delay || 0), life = o.life || 2;
+    const x = o.x ?? 960, y = o.y ?? 300, rot = o.rot ?? -4, t0 = now() + (o.delay || 0);
+    let life = o.life || 2;
     w.style.visibility = 'hidden';
     return add({
-      el: w, update(t) {
+      kind, group, el: w,
+      dismiss() { const u = now() - t0; if (u < 0) { w.remove(); this.dead = true; } else life = Math.min(life, u); },
+      update(t) {
+        if (this.dead) return false;
         const u = t - t0; if (u < 0) return true;
         w.style.visibility = 'visible';
         if (!this.ww) { this.ww = w.offsetWidth; this.wh = w.offsetHeight; }
@@ -124,7 +144,11 @@
 
   /* ── starburst sticker ─────────────────────────────────── */
   function sticker(word, o = {}) {
-    if (active.filter(a => a.kind === 'sticker').length > 5) return null;
+    const live = active.filter(a => a.kind === 'sticker' && !a.dead);
+    if (live.length >= 2) {                     // 同時最多 2 張貼紙
+      if (!o.force) return null;
+      live[0].el.remove(); live[0].dead = true;  // 重要的貼紙（例如 HOOP 2!）擠掉最舊的
+    }
     const r = o.r || P.R(80, 120);
     const col = o.col || P.pick([C.mustard, C.red, C.pink, C.cutWhite, C.teal]);
     const c = P.starSticker(r, col, word, col === C.red || col === C.teal ? C.cutWhite : C.ink);
@@ -134,6 +158,7 @@
     c.style.visibility = 'hidden';
     return add({
       kind: 'sticker', el: c, update(t) {
+        if (this.dead) return false;
         const u = t - t0; if (u < 0) return true;
         c.style.visibility = 'visible';
         const sc = u < .05 ? .3 : u < .1 ? 1.35 : u < .15 ? .92 : 1;
@@ -304,5 +329,5 @@
     document.getElementById('end').innerHTML = '';
   }
 
-  window.FX = { ransom, headline, stamp, sticker, closeup, confetti, tomato, flash, shake, newspaper, update, clear, SHAKE, active };
+  window.FX = { newGroup, ransom, headline, stamp, sticker, closeup, confetti, tomato, flash, shake, newspaper, update, clear, SHAKE, active };
 })();

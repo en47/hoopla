@@ -19,7 +19,8 @@ window.CONFIG = {
   // end-of-game tiers (final score, in points)
   legendScore: 30,         // 15 球
   decentScore: 12,         // 6 球
-  gameLength: 60,          // 一局幾秒，從第一球開始倒數；0 = 不計時（由 ESP32 送 end）
+  gameLength: 60,
+  countdownFrom: 10,       // 最後幾秒在畫面中間大倒數（0 = 不倒數）          // 一局幾秒，從第一球開始倒數；0 = 不計時（由 ESP32 送 end）
   endHold: 22,             // seconds the ending stays before returning to attract mode
 
   // audio
