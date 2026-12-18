@@ -1,0 +1,6 @@
+# 不上傳到 GitHub 的東西
+_preview/
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
